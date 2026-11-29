@@ -14,6 +14,8 @@
 #' @param ls_rho scaling factor in the line search. Default is `0.5`.
 #' @param max_step step capping after the line sesarch. Default is `1`. 
 #' @param constraint What type of symmetric constraint do we have? Options are `"mean"` and `"pseudohuber`.
+#' @param constraint_fn Optional symmetric constraint function (or list of p functions) to use instead of the default built from `constraint`.
+#' @param constraint_grad_fn Optional gradient of `constraint_fn` (or list of p functions).
 #' 
 #' @return A list containing elements `B`, `k_constr`, `j_constr`, `niter`
 #' and `Bs`. `B` is a matrix containing parameter estimates
@@ -37,7 +39,9 @@ fit_null_discrete <- function(
     ls_max = 20, 
     ls_rho = 0.5, 
     max_step = 1,
-    constraint = "pseudohuber"
+    constraint = "pseudohuber",
+    constraint_fn = NULL,
+    constraint_grad_fn = NULL
 ) {
   
   n <- nrow(Y)
@@ -81,12 +85,17 @@ fit_null_discrete <- function(
   
   Y_sum <- do.call(rbind, totals)
   
-  if (constraint == "pseudohuber") {
-    constraint_fn <- function(x) {  pseudohuber_median(c(x, 0)) }
-    constraint_grad_fn <- function(x) {  x <- radEmu::dpseudohuber_median_dx(c(x, 0)); x[-length(x)]}
+  if (!is.null(constraint_fn) && !is.null(constraint_grad_fn)) {
+    cf <- if (is.list(constraint_fn)) constraint_fn[[k_constr]] else constraint_fn
+    cgf <- if (is.list(constraint_grad_fn)) constraint_grad_fn[[k_constr]] else constraint_grad_fn
+    discrete_constraint_fn <- function(x) { cf(c(x, 0)) }
+    discrete_constraint_grad_fn <- function(x) { g <- cgf(c(x, 0)); g[-length(g)] }
+  } else if (constraint == "pseudohuber") {
+    discrete_constraint_fn <- function(x) {  pseudohuber_median(c(x, 0)) }
+    discrete_constraint_grad_fn <- function(x) {  x <- radEmu::dpseudohuber_median_dx(c(x, 0)); x[-length(x)]}
   } else if (constraint == "mean") {
-    constraint_fn <- function(x) { mean(c(x, 0)) }
-    constraint_grad_fn <- function(x) {  x <- rep(1 / (length(x) + 1), length(x))}
+    discrete_constraint_fn <- function(x) { mean(c(x, 0)) }
+    discrete_constraint_grad_fn <- function(x) {  x <- rep(1 / (length(x) + 1), length(x))}
   }
   
   ## this should be equivalent to fit_null with j_ref=J
@@ -95,8 +104,8 @@ fit_null_discrete <- function(
     X = X_wo_1s, 
     k_constr = k_constr, 
     j_constr = 1, ## because it's been moved to the first column
-    constraint_fn = constraint_fn,       
-    constraint_grad_fn = constraint_grad_fn,
+    constraint_fn = discrete_constraint_fn,       
+    constraint_grad_fn = discrete_constraint_grad_fn,
     maxit = maxit, 
     tol = tol,
     ls_max = ls_max, 

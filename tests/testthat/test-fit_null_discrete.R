@@ -1096,3 +1096,29 @@ describe("numerical failure handling in fit_null_discrete_micro_fs", {
     })
   })
 })
+
+test_that("discrete null fit respects non-default constraint_param", {
+  set.seed(42)
+  n <- 30
+  J <- 25
+  X <- cbind(1, rep(c(0, 1), each = n / 2))
+  B_true <- rbind(rnorm(J, 2, 0.5), c(rep(0, 17), rep(3, 8)))
+  Y <- simulate_data(n = n, J = J, B = B_true, X = X, distn = "Poisson", mean_z = 3)
+  if (any(colSums(Y) == 0)) Y[1, colSums(Y) == 0] <- 1
+
+  tkj <- data.frame(k = 2, j = 1)
+  fit_disc <- emuFit(
+    Y = Y, X = X, constraint_param = 100, test_kj = tkj,
+    compute_cis = FALSE, match_row_names = FALSE,
+    null_fit_alg = "discrete", control = list(return_nullB = TRUE)
+  )
+  fit_cs <- emuFit(
+    Y = Y, X = X, constraint_param = 100, test_kj = tkj,
+    compute_cis = FALSE, match_row_names = FALSE,
+    null_fit_alg = "constraint_sandwich", control = list(return_nullB = TRUE)
+  )
+
+  expect_equal(fit_disc$null_B[[1]][2, 1], 0, tolerance = 1e-6)
+  expect_equal(fit_disc$coef$score_stat[1], fit_cs$coef$score_stat[1], tolerance = 1e-2)
+  expect_equal(fit_disc$coef$pval[1], fit_cs$coef$pval[1], tolerance = 1e-2)
+})
