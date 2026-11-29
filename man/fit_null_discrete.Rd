@@ -17,7 +17,9 @@ fit_null_discrete(
   ls_max = 20,
   ls_rho = 0.5,
   max_step = 1,
-  constraint = "pseudohuber"
+  constraint = "pseudohuber",
+  constraint_fn = NULL,
+  constraint_grad_fn = NULL
 )
 }
 \arguments{
@@ -47,6 +49,10 @@ norm of the score vector is less than the tolerance. Default is \code{0.01}.}
 \item{max_step}{step capping after the line sesarch. Default is \code{1}.}
 
 \item{constraint}{What type of symmetric constraint do we have? Options are \code{"mean"} and \verb{"pseudohuber}.}
+
+\item{constraint_fn}{Optional symmetric constraint function (or list of p functions) to use instead of the default built from \code{constraint}.}
+
+\item{constraint_grad_fn}{Optional gradient of \code{constraint_fn} (or list of p functions).}
 }
 \value{
 A list containing elements \code{B}, \code{k_constr}, \code{j_constr}, \code{niter}

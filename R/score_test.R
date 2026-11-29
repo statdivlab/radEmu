@@ -252,6 +252,8 @@ score_test <- function(
         verbose = verbose,
         trackB = trackB,
         constraint = "pseudohuber",
+        constraint_fn = constraint_fn,
+        constraint_grad_fn = constraint_grad_fn,
         tol = tol_discrete
       ))
     }
