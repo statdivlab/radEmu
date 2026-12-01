@@ -1,3 +1,9 @@
+# radEmu (development version)
+
+## Bug fixes
+
+* Score tests now respect a non-default `constraint_param` when the null model is fit with the `"discrete"` algorithm, which is the default for designs with only discrete covariates and fewer than 150 taxa. Previously this algorithm always used the default `constraint_param = 0.1`, so with any other value it tested a different null hypothesis than the one requested and could return incorrect score statistics and p-values. Results with the default `constraint_param` are unchanged. (#202)
+
 # radEmu 2.4.0.0
 
 This is a minor release with some speed-ups and additional flexibility. 
