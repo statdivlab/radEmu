@@ -48,6 +48,12 @@ fit_null_discrete <- function(
   J <- ncol(Y)
   p <- ncol(X)
   
+  # Supplying only one of these would silently fall back to the built-in
+  # constraint, which may not match the constraint used elsewhere in the fit.
+  if (is.null(constraint_fn) != is.null(constraint_grad_fn)) {
+    stop("`constraint_fn` and `constraint_grad_fn` must be supplied together.")
+  }
+  
   ### check we're in the right paradigm
   distinct_xx <- unique(X)
   stopifnot(ncol(X) == nrow(distinct_xx))

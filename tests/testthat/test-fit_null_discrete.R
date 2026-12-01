@@ -1122,3 +1122,21 @@ test_that("discrete null fit respects non-default constraint_param", {
   expect_equal(fit_disc$coef$score_stat[1], fit_cs$coef$score_stat[1], tolerance = 1e-2)
   expect_equal(fit_disc$coef$pval[1], fit_cs$coef$pval[1], tolerance = 1e-2)
 })
+
+test_that("fit_null_discrete errors if only one of constraint_fn and constraint_grad_fn is given", {
+  X <- cbind(1, rep(c(0, 1), each = 5))
+  Y <- matrix(1, nrow = 10, ncol = 4)
+  cf <- function(x) pseudohuber_median(x, d = 100)
+  cgf <- function(x) dpseudohuber_median_dx(x, d = 100)
+
+  expect_error(
+    fit_null_discrete(Y = Y, X = X, k_constr = 2, j_constr = 1, j_ref = 4,
+                      constraint_fn = cf),
+    "must be supplied together"
+  )
+  expect_error(
+    fit_null_discrete(Y = Y, X = X, k_constr = 2, j_constr = 1, j_ref = 4,
+                      constraint_grad_fn = cgf),
+    "must be supplied together"
+  )
+})
