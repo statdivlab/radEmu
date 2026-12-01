@@ -1097,13 +1097,54 @@ describe("numerical failure handling in fit_null_discrete_micro_fs", {
   })
 })
 
+# Regression test for #202.
+#
+# The null hypothesis for taxon j is B_kj = g(B_k), where g is the constraint
+# function. With the default pseudo-Huber constraint, constraint_param (d)
+# controls what g measures:
+#
+#   pseudohuber_median(): a weighted mean with weights 1 / sqrt(1 + (r / d)^2),
+#   where r is each value's distance from the current center. (The code writes
+#   this as sqrt(1 / (1 + ((x - y) / d)^2)), which is the same thing.)
+#     - Large d: every weight is about 1, so g is close to the mean.
+#     - Small d: far-away values get weight about d / |r|, which caps their
+#       pull on the center, so g is close to the median.
+#
+# Bug: fit_null_discrete() ignored constraint_param and always used d = 0.1,
+# while the rest of emuFit() used the user's d. The discrete null fit therefore
+# enforced a different null hypothesis than the one being tested.
+#
+# Here, row 2 of B_true has 17 effects of 0 and 8 effects of 3. Applying g to
+# these true effects:
+#   g with d = 0.1 is about 0.05 (median-like)
+#   g with d = 100 is about 0.96 (mean-like)
+# Before the fix, the null fit put B[2, 1] near the d = 0.1 center. emuFit()
+# then re-centered with d = 100, leaving B[2, 1] = -0.903 instead of 0, and
+# the score statistic was 8.35 instead of 14.25. (These are measured values
+# from running this test's setup before and after the fix. They don't match
+# the centers above exactly because the fit uses estimated, not true, effects.)
+#
+# How the test checks the fix: "constraint_sandwich" is a different algorithm
+# for the same null fit (maximize the likelihood subject to B_kj = g(B_k)).
+# It always received the user's constraint, so it was never affected by the
+# bug, and it serves as an independent reference. If "discrete" uses the right
+# constraint, both algorithms reach the same fit and the same score test.
+#
+# "discrete" is the default null_fit_alg for purely categorical designs with
+# J < 150, so this affected anyone using a non-default constraint_param on
+# such data.
 test_that("discrete null fit respects non-default constraint_param", {
   set.seed(42)
   n <- 30
-  J <- 25
+  J <- 25 # J < 150 with a categorical design, so "discrete" is the default
   X <- cbind(1, rep(c(0, 1), each = n / 2))
+  # Row 2 of B holds each taxon's effect: its log fold-difference between the
+  # two groups. The effects are skewed (17 at 0, 8 at 3) so the median-like and
+  # mean-like centers differ. With roughly symmetric effects the two centers
+  # nearly coincide, and the test could not catch the bug.
   B_true <- rbind(rnorm(J, 2, 0.5), c(rep(0, 17), rep(3, 8)))
   Y <- simulate_data(n = n, J = J, B = B_true, X = X, distn = "Poisson", mean_z = 3)
+  # Make sure no taxon has all-zero counts
   if (any(colSums(Y) == 0)) Y[1, colSums(Y) == 0] <- 1
 
   tkj <- data.frame(k = 2, j = 1)
@@ -1118,7 +1159,15 @@ test_that("discrete null fit respects non-default constraint_param", {
     null_fit_alg = "constraint_sandwich", control = list(return_nullB = TRUE)
   )
 
+  # The null fit satisfies H0 under the user's constraint (was -0.903).
+  # The expected value is 0, so this tolerance is tight.
   expect_equal(fit_disc$null_B[[1]][2, 1], 0, tolerance = 1e-6)
+
+  # Both algorithms fit the same constrained model, so the tests should agree.
+  # The tolerance is wider (1%) because the two iterative solvers stop at
+  # slightly different points. Here they differ by about 0.06% in the score
+  # statistic and 0.5% in the p-value; the bug made them differ by about 40%
+  # and 24x.
   expect_equal(fit_disc$coef$score_stat[1], fit_cs$coef$score_stat[1], tolerance = 1e-2)
   expect_equal(fit_disc$coef$pval[1], fit_cs$coef$pval[1], tolerance = 1e-2)
 })
