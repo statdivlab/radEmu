@@ -91,6 +91,13 @@ fit_null_discrete <- function(
   
   Y_sum <- do.call(rbind, totals)
   
+  # The constraint defines the null hypothesis (B_kj = g(B_k)), so it must be
+  # the same g used in the rest of the fit, which is why score_test() passes it
+  # in. Using a different g here would test a different null hypothesis. See PR
+  # #202.
+  #
+  # The built-in constraints below are only defaults (e.g., pseudo-Huber with d
+  # = 0.1).
   if (!is.null(constraint_fn) && !is.null(constraint_grad_fn)) {
     cf <- if (is.list(constraint_fn)) constraint_fn[[k_constr]] else constraint_fn
     cgf <- if (is.list(constraint_grad_fn)) constraint_grad_fn[[k_constr]] else constraint_grad_fn
