@@ -13,9 +13,9 @@
 #' @param ls_max maximum number of iterations in  the line search. Default is `20`. 
 #' @param ls_rho scaling factor in the line search. Default is `0.5`.
 #' @param max_step step capping after the line sesarch. Default is `1`. 
-#' @param constraint What type of symmetric constraint do we have? Options are `"mean"` and `"pseudohuber`.
-#' @param constraint_fn Optional symmetric constraint function (or list of p functions) to use instead of the default built from `constraint`.
-#' @param constraint_grad_fn Optional gradient of `constraint_fn` (or list of p functions).
+#' @param constraint What type of symmetric constraint do we have? Options are `"mean"` and `"pseudohuber`. Ignored when `constraint_fn` and `constraint_grad_fn` are supplied.
+#' @param constraint_fn Optional symmetric constraint function (or list of p functions) to use instead of the default built from `constraint`. Must be supplied together with `constraint_grad_fn`.
+#' @param constraint_grad_fn Optional gradient of `constraint_fn` (or list of p functions). Must be supplied together with `constraint_fn`.
 #' 
 #' @return A list containing elements `B`, `k_constr`, `j_constr`, `niter`
 #' and `Bs`. `B` is a matrix containing parameter estimates
