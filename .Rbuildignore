@@ -6,3 +6,5 @@
 ^pkgdown$
 ^\.github$
 ^.*manual\.tex$
+
+^air\.toml$

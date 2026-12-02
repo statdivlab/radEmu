@@ -1,0 +1,4 @@
+[format]
+line-width = 80
+indent-width = 2
+exclude = ["radEmu.Rcheck/"]
