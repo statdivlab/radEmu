@@ -1,0 +1,39 @@
+#!/bin/sh
+
+# Rejects the commit if any staged R file is not formatted with Air. Enable it
+# once per clone with `git config core.hooksPath .githooks`, and fix failures
+# with `air format .`.
+#
+# This checks the staged content, not the working tree: a partially staged
+# file can be formatted on disk but not in the index. Air has no stdin mode,
+# so the staged versions are written to a temporary directory and checked
+# there.
+
+set -eu
+
+staged_r_files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.R')
+if [ -z "$staged_r_files" ]; then
+  exit 0
+fi
+
+if ! command -v air > /dev/null 2>&1; then
+  printf "pre-commit: air is not installed; see https://posit-dev.github.io/air/\n" >&2
+  exit 1
+fi
+
+staged_dir=$(mktemp -d)
+trap 'rm -rf "$staged_dir"' EXIT
+
+printf "%s\n" "$staged_r_files" |
+  git checkout-index --prefix="$staged_dir/" --stdin
+
+# Air reads its settings from air.toml, so check against the staged one too.
+if git cat-file -e :air.toml 2> /dev/null; then
+  git checkout-index --prefix="$staged_dir/" -- air.toml
+fi
+
+if ! (cd "$staged_dir" && air format --check .); then
+  printf "pre-commit: staged R files are not formatted with Air.\n" >&2
+  printf "Run 'air format .', stage the changes, and commit again.\n" >&2
+  exit 1
+fi
