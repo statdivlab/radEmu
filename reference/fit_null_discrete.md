@@ -19,7 +19,9 @@ fit_null_discrete(
   ls_max = 20,
   ls_rho = 0.5,
   max_step = 1,
-  constraint = "pseudohuber"
+  constraint = "pseudohuber",
+  constraint_fn = NULL,
+  constraint_grad_fn = NULL
 )
 ```
 
@@ -78,7 +80,19 @@ fit_null_discrete(
 - constraint:
 
   What type of symmetric constraint do we have? Options are `"mean"` and
-  `"pseudohuber`.
+  `"pseudohuber`. Ignored when `constraint_fn` and `constraint_grad_fn`
+  are supplied.
+
+- constraint_fn:
+
+  Optional symmetric constraint function (or list of p functions) to use
+  instead of the default built from `constraint`. Must be supplied
+  together with `constraint_grad_fn`.
+
+- constraint_grad_fn:
+
+  Optional gradient of `constraint_fn` (or list of p functions). Must be
+  supplied together with `constraint_fn`.
 
 ## Value
 

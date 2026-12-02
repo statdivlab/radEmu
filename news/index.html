@@ -48,6 +48,13 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="rademu-development-version">radEmu (development version)<a class="anchor" aria-label="anchor" href="#rademu-development-version"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>Score tests now respect a non-default <code>constraint_param</code> when the null model is fit with the <code>"discrete"</code> algorithm, which is the default for designs with only discrete covariates and fewer than 150 taxa. Previously this algorithm always used the default <code>constraint_param = 0.1</code>, so with any other value it tested a different null hypothesis than the one requested and could return incorrect score statistics and p-values. Results with the default <code>constraint_param</code> are unchanged. (<a href="https://github.com/statdivlab/radEmu/issues/202" class="external-link">#202</a>)</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.4.0.0" id="rademu-2400">radEmu 2.4.0.0<a class="anchor" aria-label="anchor" href="#rademu-2400"></a></h2>
 <p>This is a minor release with some speed-ups and additional flexibility.</p>
 <p>For designs with only discrete covariates, estimates are now computed in closed form rather than iteratively.</p>

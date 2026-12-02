@@ -67,7 +67,9 @@
 <span>  ls_max <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  ls_rho <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  max_step <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  constraint <span class="op">=</span> <span class="st">"pseudohuber"</span></span>
+<span>  constraint <span class="op">=</span> <span class="st">"pseudohuber"</span>,</span>
+<span>  constraint_fn <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  constraint_grad_fn <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -125,7 +127,15 @@ norm of the score vector is less than the tolerance. Default is <code>0.01</code
 
 
 <dt id="arg-constraint">constraint<a class="anchor" aria-label="anchor" href="#arg-constraint"></a></dt>
-<dd><p>What type of symmetric constraint do we have? Options are <code>"mean"</code> and <code>"pseudohuber</code>.</p></dd>
+<dd><p>What type of symmetric constraint do we have? Options are <code>"mean"</code> and <code>"pseudohuber</code>. Ignored when <code>constraint_fn</code> and <code>constraint_grad_fn</code> are supplied.</p></dd>
+
+
+<dt id="arg-constraint-fn">constraint_fn<a class="anchor" aria-label="anchor" href="#arg-constraint-fn"></a></dt>
+<dd><p>Optional symmetric constraint function (or list of p functions) to use instead of the default built from <code>constraint</code>. Must be supplied together with <code>constraint_grad_fn</code>.</p></dd>
+
+
+<dt id="arg-constraint-grad-fn">constraint_grad_fn<a class="anchor" aria-label="anchor" href="#arg-constraint-grad-fn"></a></dt>
+<dd><p>Optional gradient of <code>constraint_fn</code> (or list of p functions). Must be supplied together with <code>constraint_fn</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
