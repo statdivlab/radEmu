@@ -1,0 +1,40 @@
+name: Feature request or proposed change
+description: Suggest a new feature, a change to defaults, or other work (refactoring, performance) you'd like to contribute.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the suggestion! For anything beyond a trivial change, please open this issue and wait for a maintainer to respond before submitting a pull request. See [CONTRIBUTING.md](https://github.com/statdivlab/radEmu/blob/main/.github/CONTRIBUTING.md).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: What are you trying to do, and why is it hard or impossible with radEmu today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to see?
+      description: Describe the feature or change. Note if it would change existing results or default behavior.
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds
+      description: Anything you've tried or considered instead.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to work on this myself.
+          required: false

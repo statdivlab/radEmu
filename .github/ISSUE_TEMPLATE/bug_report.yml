@@ -1,0 +1,60 @@
+name: Bug report
+description: Something in radEmu seems wrong, gives an error, or doesn't behave as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem! Please fill in what you can. If you can't provide everything, please submit anyway: we would rather hear about a problem than not.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What's the problem?
+      description: A short description of what went wrong.
+    validations:
+      required: true
+
+  - type: textarea
+    id: example
+    attributes:
+      label: Reproducible example
+      description: |
+        A small example that shows the problem, using simulated or public data. The [reprex](https://reprex.tidyverse.org/) package makes this easy, but any code we can run is helpful.
+      render: r
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+      description: Include any error messages or warnings.
+    validations:
+      required: false
+
+  - type: textarea
+    id: setup
+    attributes:
+      label: Anything unusual about your setup?
+      description: If you know it, e.g., design matrix structure, number of categories `J`, non-default arguments to `emuFit()`.
+    validations:
+      required: false
+
+  - type: textarea
+    id: session
+    attributes:
+      label: Session information
+      description: The output of `packageVersion("radEmu")` and `sessionInfo()`, if you can.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: fix
+    attributes:
+      label: Contributing a fix
+      description: Not required! See [CONTRIBUTING.md](https://github.com/statdivlab/radEmu/blob/main/.github/CONTRIBUTING.md) for how pull requests work.
+      options:
+        - label: I'd like to work on a fix for this myself.
+          required: false

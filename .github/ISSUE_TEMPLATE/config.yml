@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: radEmu documentation
+    url: https://statdivlab.github.io/radEmu/
+    about: Function reference and vignettes. Questions after reading these are welcome as issues.
+  - name: Contributing guide
+    url: https://github.com/statdivlab/radEmu/blob/main/.github/CONTRIBUTING.md
+    about: How to report bugs and what pull requests need.
