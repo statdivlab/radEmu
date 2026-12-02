@@ -86,7 +86,7 @@ Explanations in the pull request help the reviewer. Explanations in the code hel
 * Documentation is generated with roxygen2. Edit the roxygen comments in `R/`, then run `devtools::document()`. Do not edit files in `man/` by hand.
 * Run the tests with `devtools::test()`. You can run a subset with, e.g., `devtools::test(filter = "score_test")`.
 * Run `devtools::check()` before submitting, and make sure it passes without new errors, warnings, or notes.
-* R code is formatted with [Air](https://posit-dev.github.io/air/). Run `air format .` from the package root to format everything, or use Air's editor integration. To catch unformatted code before it is committed, enable the pre-commit hook once per clone with `git config core.hooksPath .githooks`.
+* R code is formatted with [Air](https://posit-dev.github.io/air/). Run `air format .` from the package root to format everything, or use Air's editor integration. To catch unformatted code before it is committed, enable the pre-commit hook once per clone with `git config core.hooksPath .githooks`. Pull requests run the same check in CI.
 
 If any of this is unfamiliar, say so in your issue or pull request and we can help.
 
