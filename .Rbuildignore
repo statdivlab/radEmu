@@ -8,3 +8,4 @@
 ^.*manual\.tex$
 
 ^air\.toml$
+^\.git-blame-ignore-revs$
