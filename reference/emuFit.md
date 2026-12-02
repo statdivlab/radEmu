@@ -334,7 +334,7 @@ converged, which can be helpful for debugging.
 data(wirbel_sample_small)
 data(wirbel_otu_small)
 emuRes <- emuFit(formula = ~ Group, data = wirbel_sample_small, Y = wirbel_otu_small,
-                 test_kj = data.frame(k = 2, j = 1), tolerance = 0.01) 
- # here we set large tolerances for the example to run quickly, 
+                 test_kj = data.frame(k = 2, j = 1), tolerance = 0.01)
+ # here we set large tolerances for the example to run quickly,
  # but we recommend smaller tolerances in practice
 ```

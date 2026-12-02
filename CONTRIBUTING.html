@@ -136,6 +136,8 @@
 <ul><li>Documentation is generated with roxygen2. Edit the roxygen comments in <code>R/</code>, then run <code>devtools::document()</code>. Do not edit files in <code>man/</code> by hand.</li>
 <li>Run the tests with <code>devtools::test()</code>. You can run a subset with, e.g., <code>devtools::test(filter = "score_test")</code>.</li>
 <li>Run <code>devtools::check()</code> before submitting, and make sure it passes without new errors, warnings, or notes.</li>
+<li>R code is formatted with <a href="https://posit-dev.github.io/air/" class="external-link">Air</a>. Run <code>air format .</code> from the package root to format everything, or use Air’s editor integration. To catch unformatted code before it is committed, enable the pre-commit hook once per clone with <code>git config core.hooksPath .githooks</code>. Pull requests run the same check in CI.</li>
+<li>Formatting-only commits are listed in <code>.git-blame-ignore-revs</code>. GitHub’s blame view skips it automatically. To make <code>git blame</code> skip it locally too, run <code>git config blame.ignoreRevsFile .git-blame-ignore-revs</code> once per clone.</li>
 </ul><p>If any of this is unfamiliar, say so in your issue or pull request and we can help.</p>
 </div>
 <div class="section level2">

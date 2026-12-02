@@ -70,7 +70,7 @@ intervals.
 data(wirbel_sample_small)
 data(wirbel_otu_small)
 
-ch_fit <- emuFit(formula = ~ Group + Study, 
+ch_fit <- emuFit(formula = ~ Group + Study,
                  data = wirbel_sample_small,
                  Y = wirbel_otu_small,
                  run_score_tests = FALSE,
