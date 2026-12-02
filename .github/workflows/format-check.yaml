@@ -1,7 +1,7 @@
 # Workflow derived from https://github.com/posit-dev/setup-air/tree/main/examples
 on:
   push:
-    branches: [main, staging]
+    branches: [main, staging, format-check]
   pull_request:
     branches: [main]
 
