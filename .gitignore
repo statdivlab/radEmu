@@ -4,3 +4,7 @@
 .RData
 .Ruserdata
 inst/doc
+
+# Ignore R CMD check/build artifacts
+*.Rcheck/
+*.tar.gz
