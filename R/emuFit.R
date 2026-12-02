@@ -437,7 +437,7 @@ emuFit <- function(
   }
 
   if (control$use_fullmodel_info) {
-    indexes_to_remove = (j_ref - 1) * p + 1:p
+    indexes_to_remove <- (j_ref - 1) * p + 1:p
     I_inv <- Matrix::solve(
       just_wald_things$I[-indexes_to_remove, -indexes_to_remove],
       method = "cholmod_solve"
@@ -497,9 +497,9 @@ emuFit <- function(
     if (is.null(null_fit_alg)) {
       distinct_xx <- unique(X)
       if ((J < 150) & all(X[, 1] == 1) & ncol(X) == nrow(distinct_xx)) {
-        null_fit_alg = "discrete"
+        null_fit_alg <- "discrete"
       } else {
-        null_fit_alg = "constraint_sandwich"
+        null_fit_alg <- "constraint_sandwich"
       }
     }
     if (null_fit_alg == "discrete") {
@@ -520,7 +520,7 @@ emuFit <- function(
           attr(constraint_fn[[k]], "constraint_type") <- constraint_type
         }
       } else {
-        null_fit_alg = "constraint_sandwich"
+        null_fit_alg <- "constraint_sandwich"
       }
     }
     if (null_fit_alg == "constraint_sandwich") {

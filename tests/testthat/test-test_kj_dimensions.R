@@ -4,7 +4,7 @@ test_that("emuFit stops when test_kj indices are out of bounds", {
   data(wirbel_sample_small)
 
   # Case 1: When k is out of bounds. e.g. p = 2 (Group = CRC or CTR) so k = 3 is invalid
-  bad_k = data.frame(k = 3, j = 1)
+  bad_k <- data.frame(k = 3, j = 1)
 
   expect_error(
     emuFit(
@@ -17,7 +17,7 @@ test_that("emuFit stops when test_kj indices are out of bounds", {
   )
 
   # Case 2: Test j out of bounds (J = 47)
-  bad_j = data.frame(k = 2, j = 48)
+  bad_j <- data.frame(k = 2, j = 48)
   expect_error(
     emuFit(
       formula = ~Group,

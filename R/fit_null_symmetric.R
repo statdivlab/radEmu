@@ -614,7 +614,7 @@ fit_null_symmetric <- function(
 
   #create something to return if trackB is FALSE
   if (!trackB) {
-    df = NULL
+    df <- NULL
   }
 
   # check if converged if ignoring stopping criteria

@@ -33,16 +33,16 @@ test_that("We take same step as we'd take using numerical derivatives when gap, 
     2
   )
   # constraint_grad_fn <- function(x){ rep(1/length(x), length(x))}
-  rho_init = 1
-  tau = 1.2
-  kappa = 0.8
-  obj_tol = 100
+  rho_init <- 1
+  tau <- 1.2
+  kappa <- 0.8
+  obj_tol <- 100
   score_tol <- 1e-3
-  constraint_tol = 1e-5
-  init_tol = 1e6
-  c1 = 1e-4
-  maxit = 1000
-  inner_maxit = 25
+  constraint_tol <- 1e-5
+  init_tol <- 1e6
+  c1 <- 1e-4
+  maxit <- 1000
+  inner_maxit <- 25
 
   Y[] <- 0
   for (i in 1:n) {
@@ -160,16 +160,16 @@ test_that("We take same step as we'd take using numerical derivatives when gap i
     2
   )
   # constraint_grad_fn <- function(x){ rep(1/length(x), length(x))}
-  rho_init = 1
-  tau = 1.2
-  kappa = 0.8
-  obj_tol = 100
+  rho_init <- 1
+  tau <- 1.2
+  kappa <- 0.8
+  obj_tol <- 100
   score_tol <- 1e-3
-  constraint_tol = 1e-5
-  init_tol = 1e6
-  c1 = 1e-4
-  maxit = 1000
-  inner_maxit = 25
+  constraint_tol <- 1e-5
+  init_tol <- 1e6
+  c1 <- 1e-4
+  maxit <- 1000
+  inner_maxit <- 25
 
   Y[] <- 0
   for (i in 1:n) {
@@ -289,16 +289,16 @@ test_that("We take similar step as we'd take using numerical derivatives in a mo
     }),
     2
   )
-  rho_init = 1
-  tau = 1.2
-  kappa = 0.8
-  obj_tol = 100
+  rho_init <- 1
+  tau <- 1.2
+  kappa <- 0.8
+  obj_tol <- 100
   score_tol <- 1e-3
-  constraint_tol = 1e-5
-  init_tol = 1e6
-  c1 = 1e-4
-  maxit = 1000
-  inner_maxit = 25
+  constraint_tol <- 1e-5
+  init_tol <- 1e6
+  c1 <- 1e-4
+  maxit <- 1000
+  inner_maxit <- 25
 
   Y[] <- 0
   for (i in 1:n) {

@@ -37,16 +37,16 @@ test_that("Robust score statistic is invariant to reference taxon", {
     }),
     2
   )
-  rho_init = 1
-  tau = 1.2
-  kappa = 0.8
-  obj_tol = 100
+  rho_init <- 1
+  tau <- 1.2
+  kappa <- 0.8
+  obj_tol <- 100
   B_tol <- 1e-3
-  constraint_tol = 1e-5
-  init_tol = 1e6
-  c1 = 1e-4
-  maxit = 1000
-  inner_maxit = 25
+  constraint_tol <- 1e-5
+  init_tol <- 1e6
+  c1 <- 1e-4
+  maxit <- 1000
+  inner_maxit <- 25
 
   full_fit <- #suppressMessages(
     emuFit_micro_penalized(
@@ -151,16 +151,16 @@ under null when Poisson assumption is met", {
     2
   )
   # constraint_grad_fn <- function(x){rep(1/length(x),length(x))}
-  rho_init = 1
-  tau = 2
-  kappa = 0.8
-  obj_tol = 100
+  rho_init <- 1
+  tau <- 2
+  kappa <- 0.8
+  obj_tol <- 100
   B_tol <- 1e-3
-  constraint_tol = 1e-5
-  init_tol = 1e6
-  c1 = 1e-4
-  maxit = 1000
-  inner_maxit = 25
+  constraint_tol <- 1e-5
+  init_tol <- 1e6
+  c1 <- 1e-4
+  maxit <- 1000
+  inner_maxit <- 25
 
   nsim <- 1000
   score_stats <- numeric(nsim)
@@ -286,16 +286,16 @@ test_that("model-based score statistic is invariant to reference taxon", {
     }),
     2
   )
-  rho_init = 1
-  tau = 2
-  kappa = 0.8
-  obj_tol = 100
+  rho_init <- 1
+  tau <- 2
+  kappa <- 0.8
+  obj_tol <- 100
   B_tol <- 1e-3
-  constraint_tol = 1e-5
-  init_tol = 1e6
-  c1 = 1e-4
-  maxit = 1000
-  inner_maxit = 25
+  constraint_tol <- 1e-5
+  init_tol <- 1e6
+  c1 <- 1e-4
+  maxit <- 1000
+  inner_maxit <- 25
 
   full_fit <- #suppressMessages(
     emuFit_micro_penalized(

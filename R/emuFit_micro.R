@@ -164,7 +164,7 @@ emuFit_micro <- function(
           log_mean <- X %*%
             B +
             matrix(z, ncol = 1) %*% matrix(1, ncol = J, nrow = 1)
-          eps_offset = log(rowSums(exp(log_mean[,
+          eps_offset <- log(rowSums(exp(log_mean[,
             -which_to_omit,
             drop = FALSE
           ])))
@@ -220,7 +220,7 @@ emuFit_micro <- function(
         })
       )
 
-      deriv_norm = sqrt(sum(deriv^2))
+      deriv_norm <- sqrt(sum(deriv^2))
 
       B_diff <- max(abs(B - old_B)[abs(B) < (0.5 * max_abs_B)])
 
