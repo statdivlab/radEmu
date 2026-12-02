@@ -1,5 +1,5 @@
 #' fits model with B_kj constrained to equal g(B_k) for constraint fn g, for a single category constraint
-#' 
+#'
 #' @param B description
 #' @param Y Y (with augmentations)
 #' @param X design matrix
@@ -21,64 +21,66 @@
 #' @param inner_maxit max iterations per inner loop
 #' @param verbose shout at you?
 #' @param trackB track value of beta across iterations and return?
-#' 
+#'
 #' @return A list containing elements `B`, `k_constr`, `j_constr`, `niter`
-#' `gap`, `u`, `rho`, and `Bs`. `B` is a matrix containing parameter estimates 
+#' `gap`, `u`, `rho`, and `Bs`. `B` is a matrix containing parameter estimates
 #' under the null (obtained by maximum likelihood on augmented observations Y),
-#' `k_constr`, and `j_constr` give row and column indexes of the parameter 
-#' fixed to be equal to the constraint function \eqn{g()} under the null. `niter` is a 
-#' scalar giving total number of outer iterations used to fit the null model, 
-#' `gap` gives the final value of \eqn{g(B_{k constr}) - B_{k constr, j constr}}, 
-#' `u` and `rho` are final values of augmented Lagrangian parameters, and 
-#' `Bs` is a data frame containing values of B by iteration if `trackB` was set 
+#' `k_constr`, and `j_constr` give row and column indexes of the parameter
+#' fixed to be equal to the constraint function \eqn{g()} under the null. `niter` is a
+#' scalar giving total number of outer iterations used to fit the null model,
+#' `gap` gives the final value of \eqn{g(B_{k constr}) - B_{k constr, j constr}},
+#' `u` and `rho` are final values of augmented Lagrangian parameters, and
+#' `Bs` is a data frame containing values of B by iteration if `trackB` was set
 #' equal to TRUE (otherwise it contains a NULL value). - update based on new algorithm
-#' 
-fit_null_scc <- function(B,
-                         Y, 
-                         X, 
-                         X_cup = NULL,
-                         k_constr, 
-                         j_constr, 
-                         j_ref, 
-                         constraint_fn, 
-                         constraint_grad_fn, 
-                         rho_init = 1, 
-                         tau = 1.2, 
-                         kappa = 0.8, 
-                         B_tol = 1e-2, 
-                         inner_tol = 0.01, 
-                         constraint_tol = 1e-4, 
-                         max_step = 5, 
-                         c1 = 1e-4, 
-                         maxit = 1000, 
-                         inner_maxit = 25, 
-                         verbose = FALSE, 
-                         trackB = FALSE 
+#'
+fit_null_scc <- function(
+  B,
+  Y,
+  X,
+  X_cup = NULL,
+  k_constr,
+  j_constr,
+  j_ref,
+  constraint_fn,
+  constraint_grad_fn,
+  rho_init = 1,
+  tau = 1.2,
+  kappa = 0.8,
+  B_tol = 1e-2,
+  inner_tol = 0.01,
+  constraint_tol = 1e-4,
+  max_step = 5,
+  c1 = 1e-4,
+  maxit = 1000,
+  inner_maxit = 25,
+  verbose = FALSE,
+  trackB = FALSE
 ) {
-  
   ### AW Oct 31 2025: This functions looks redundant, but it's here because (I think)
-  ### David said this could be sped up. So, this is really a placeholder for more complex code. 
-  res <- fit_null(B = B,
-                  Y = Y, 
-                  X = X, 
-                  X_cup = X_cup,
-                  k_constr = k_constr, 
-                  j_constr = j_constr, 
-                  j_ref = j_ref, 
-                  constraint_fn = constraint_fn, 
-                  constraint_grad_fn = constraint_grad_fn, 
-                  rho_init = rho_init, 
-                  tau = tau, 
-                  kappa = kappa, 
-                  B_tol = B_tol, 
-                  inner_tol = inner_tol, 
-                  constraint_tol = constraint_tol, 
-                  max_step = max_step, 
-                  c1 = c1, 
-                  maxit = maxit, 
-                  inner_maxit = inner_maxit, 
-                  verbose = verbose, 
-                  trackB = trackB)
+  ### David said this could be sped up. So, this is really a placeholder for more complex code.
+  res <- fit_null(
+    B = B,
+    Y = Y,
+    X = X,
+    X_cup = X_cup,
+    k_constr = k_constr,
+    j_constr = j_constr,
+    j_ref = j_ref,
+    constraint_fn = constraint_fn,
+    constraint_grad_fn = constraint_grad_fn,
+    rho_init = rho_init,
+    tau = tau,
+    kappa = kappa,
+    B_tol = B_tol,
+    inner_tol = inner_tol,
+    constraint_tol = constraint_tol,
+    max_step = max_step,
+    c1 = c1,
+    maxit = maxit,
+    inner_maxit = inner_maxit,
+    verbose = verbose,
+    trackB = trackB
+  )
   B <- res$B
   iter <- res$niter
   gap <- res$gap
@@ -86,13 +88,15 @@ fit_null_scc <- function(B,
   rho <- res$rho
   Bs <- res$Bs
   ###
-  
-  return(list("B" = B,
-              "k_constr" = k_constr,
-              "j_constr" = j_constr,
-              "niter" = iter,
-              "gap" = gap,
-              "u" = u,
-              "rho" = rho,
-              "Bs" = Bs))
+
+  return(list(
+    "B" = B,
+    "k_constr" = k_constr,
+    "j_constr" = j_constr,
+    "niter" = iter,
+    "gap" = gap,
+    "u" = u,
+    "rho" = rho,
+    "Bs" = Bs
+  ))
 }

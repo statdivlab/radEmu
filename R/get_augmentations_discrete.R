@@ -5,11 +5,7 @@
 #p_ij + (1 - p_ij) * ||Y_i||_1 / N_g, where p_ij is the fitted proportion of
 #category j for sample i and N_g is the total of Y over samples sharing
 #sample i's covariate pattern g
-get_augmentations_discrete <- function(X,
-                                       Y,
-                                       B,
-                                       groups = discrete_groups(X)){
-
+get_augmentations_discrete <- function(X, Y, B, groups = discrete_groups(X)) {
   #fitted proportions, one row per covariate pattern
   log_props <- groups$distinct_X %*% B
   props <- exp(log_props - apply(log_props, 1, max))

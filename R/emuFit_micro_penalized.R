@@ -60,13 +60,11 @@ emuFit_micro_penalized <-
 
     #for discrete designs, the penalized estimate is available in closed form:
     #the unpenalized discrete estimate from covariate-pattern-by-category totals
-    #with 1/2 added to each total. 
+    #with 1/2 added to each total.
     groups <- discrete_groups(X)
-    
+
     if (use_discrete & nrow(groups$distinct_X) == p) {
-      
       if (qr(groups$distinct_X)$rank < p) {
-        
         stop(
           "Design matrix X inputted for the model is rank-deficient, preventing proper model fitting.
   This might be due to multicollinearity, overparameterization, or redundant factor levels included in covariates.
@@ -77,19 +75,22 @@ emuFit_micro_penalized <-
         constraint_fn <- rep(list(function(x) pseudohuber_median(x, 0.1)), p)
       }
       totals <- rowsum(Y, groups$group, reorder = TRUE)
-      if (anyNA(totals)) { # integer overflow
+      if (anyNA(totals)) {
+        # integer overflow
         totals <- rowsum(1 * Y, groups$group, reorder = TRUE)
       }
-      B <- emuFit_micro_discrete(X = groups$distinct_X,
-                                 Y = totals + 0.5,
-                                 j_ref = j_ref)
+      B <- emuFit_micro_discrete(
+        X = groups$distinct_X,
+        Y = totals + 0.5,
+        j_ref = j_ref
+      )
       B[B < -max_abs_B] <- -max_abs_B
       B[B > max_abs_B] <- max_abs_B
       for (k in 1:p) {
         B[k, ] <- B[k, ] - constraint_fn[[k]](B[k, ])
       }
-      Y_augmented <- Y + get_augmentations_discrete(X = X, Y = Y, B = B,
-                                                    groups = groups)
+      Y_augmented <- Y +
+        get_augmentations_discrete(X = X, Y = Y, B = B, groups = groups)
       return(list(
         "Y_augmented" = Y_augmented,
         "B" = B,

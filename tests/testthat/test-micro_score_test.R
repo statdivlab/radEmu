@@ -1,4 +1,3 @@
-
 # #
 # test_that("Test score test with Poisson data under null, J > n", {
 #   set.seed(4323)

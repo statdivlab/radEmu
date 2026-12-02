@@ -1,6 +1,6 @@
 #' Taxonomy information for mOTUs from Wirbel et al. meta analysis.
 #'
-#' A matrix with taxonomy information. 
+#' A matrix with taxonomy information.
 #'
 #' @format A matrix with taxonomy information.
 #' \describe{

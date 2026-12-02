@@ -20,7 +20,12 @@ null_repar_ll <- function(
   Bk_temp <- B[k_constr, ]
   Bk_temp[js] <- Bjs[k_constr, 1:njs]
   Bk_temp[j_constr] <- NA
-  Bjs[k_constr, njs + 1] <- compute_constraint_value(constraint_fn, Bk_temp, j_constr, ref_set)
+  Bjs[k_constr, njs + 1] <- compute_constraint_value(
+    constraint_fn,
+    Bk_temp,
+    j_constr,
+    ref_set
+  )
   #
   log_means_js <- X %*% Bjs
   #

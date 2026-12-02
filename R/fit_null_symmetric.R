@@ -64,10 +64,8 @@ fit_null_symmetric <- function(
   J <- ncol(Y)
 
   # data frame to hold results
-  it_df <- data.frame(it = 1:maxit,
-                      lik = NA,
-                      test_stat = NA)
-  
+  it_df <- data.frame(it = 1:maxit, lik = NA, test_stat = NA)
+
   #reparametrize if convenience constraint taxon is also taxon containing null-constrained param
   if (j_ref == j_constr) {
     arch_j_ref <- j_ref
@@ -151,8 +149,8 @@ fit_null_symmetric <- function(
   iter <- 1
 
   lik_change <- rep(NA, null_window - 1)
-  test_stat_prop_change <- rep(NA, null_window - 1) 
-  
+  test_stat_prop_change <- rep(NA, null_window - 1)
+
   #iterate until something happens
   while (keep_going) {
     prev_B <- B
@@ -343,29 +341,29 @@ fit_null_symmetric <- function(
                 stop("Unable to regularise Fisher information for inversion")
               }
             }
-            
-            # add in max step 
+
+            # add in max step
             max_step_dir <- max(abs(step_dir), na.rm = TRUE)
-            if(max_step_dir > max_step){
+            if (max_step_dir > max_step) {
               step_dir <- step_dir / max_step_dir * max_step
             }
-            
+
             # -- back-tracking Armijo line search
             step <- 1
             f_curr <- fn(theta)
             slope <- sum(grad * step_dir)
-            
+
             for (bt in seq_len(backtrack_max)) {
               theta_new <- theta + step * step_dir
               f_new <- fn(theta_new)
-              
+
               # added in check for if f_new is getting infinite
               if (is.finite(f_new) && f_new <= f_curr + c1 * step * slope) {
                 break
               }
               step <- step / 2
             }
-            
+
             # if f_new is always infinite, set step to 0 to hit convergence, move on without updating
             if (!is.finite(f_new)) {
               step <- 0
@@ -375,7 +373,7 @@ fit_null_symmetric <- function(
 
             # -- update
             theta <- theta_new
-            
+
             # if (verbose) {
             #   cat(sprintf(
             #     "Iter %2d  f = %-12.6g  abs theta change = %-10.3g  lambda = %g\n",
@@ -388,7 +386,6 @@ fit_null_symmetric <- function(
 
             # -- convergence?
             if (max(abs(step * step_dir)) < tol) {
-              
               if (step == 0) {
                 return(list(
                   par = theta,
@@ -481,7 +478,7 @@ fit_null_symmetric <- function(
     }
 
     z <- update_z(Y = Y, X = X, B = B)
-    
+
     #compute ll again
     log_means <- X %*% B
     for (i in 1:nrow(Y)) {
@@ -489,12 +486,25 @@ fit_null_symmetric <- function(
     }
 
     ll <- sum(Y * log_means - exp(log_means))
-    score_res <- try(get_score_stat(X = X, Y = Y, X_cup = X_cup, B = B, k_constr = k_constr,
-                                    j_constr = j_constr, constraint_grad_fn = constraint_grad_fn,
-                                    indexes_to_remove = (j_ref - 1)*p + 1:p, j_ref = j_ref, J = J,
-                                    n = n, p = p))
+    score_res <- try(get_score_stat(
+      X = X,
+      Y = Y,
+      X_cup = X_cup,
+      B = B,
+      k_constr = k_constr,
+      j_constr = j_constr,
+      constraint_grad_fn = constraint_grad_fn,
+      indexes_to_remove = (j_ref - 1) * p + 1:p,
+      j_ref = j_ref,
+      J = J,
+      n = n,
+      p = p
+    ))
     if (inherits(score_res, "try-error")) {
-      stop(paste0("fit_null_symmetric() failed because the test statistic could not be computed for iteration ", iter))
+      stop(paste0(
+        "fit_null_symmetric() failed because the test statistic could not be computed for iteration ",
+        iter
+      ))
     } else {
       test_stat <- score_res$score_stat
     }
@@ -503,10 +513,10 @@ fit_null_symmetric <- function(
     it_df$test_stat[iter] <- test_stat
 
     if (iter > 1) {
-      test_stat_change <- abs((test_stat - prev_test_stat)/prev_test_stat)
-    } 
+      test_stat_change <- abs((test_stat - prev_test_stat) / prev_test_stat)
+    }
     ll_change <- abs(ll - prev_ll) / abs(prev_ll)
-    
+
     if (verbose) {
       #compute gradient if we didn't already
       if (!trackB) {
@@ -527,20 +537,26 @@ fit_null_symmetric <- function(
       message("ll = ", round(ll, 1))
       message("ll increased by ", round(ll_change * 100, 2), "%")
       if (iter > 1) {
-        message("test statistic changed by ", round(test_stat_change * 100, 2), "%")
+        message(
+          "test statistic changed by ",
+          round(test_stat_change * 100, 2),
+          "%"
+        )
       }
       #message("gr_norm = ", round(sum(gr^2), 1))
       #message("max abs diff in B = ", signif(max(abs(B - prev_B)), 2))
     }
-    
+
     if (iter %in% 2:null_window) {
-      lik_change[iter-1] <- ll_change
-      test_stat_prop_change[iter-1] <- test_stat_change
+      lik_change[iter - 1] <- ll_change
+      test_stat_prop_change[iter - 1] <- test_stat_change
     } else if (iter > null_window) {
       lik_change[1:(null_window - 2)] <- lik_change[2:(null_window - 1)]
       lik_change[null_window - 1] <- ll_change
-      test_stat_prop_change[1:(null_window - 2)] <- test_stat_prop_change[2:(null_window - 1)]
-      test_stat_prop_change[null_window - 1] <- test_stat_change 
+      test_stat_prop_change[1:(null_window - 2)] <- test_stat_prop_change[
+        2:(null_window - 1)
+      ]
+      test_stat_prop_change[null_window - 1] <- test_stat_change
     }
 
     #recompute above_g and below_g
@@ -578,13 +594,15 @@ fit_null_symmetric <- function(
 
     # update stopping criteria
     if (!(ignore_stop) & (iter - 1) >= null_window) {
-      if (max(lik_change) < tol_lik & max(test_stat_prop_change) < tol_test_stat) {
+      if (
+        max(lik_change) < tol_lik & max(test_stat_prop_change) < tol_test_stat
+      ) {
         keep_going <- FALSE
         converged <- TRUE
       }
     }
   }
-  
+
   it_df <- it_df[1:(iter - 1), ]
 
   #if we changed j_ref, change it back
@@ -598,14 +616,16 @@ fit_null_symmetric <- function(
   if (!trackB) {
     df = NULL
   }
-  
+
   # check if converged if ignoring stopping criteria
   if (ignore_stop) {
-    if (max(lik_change) < tol_lik & max(test_stat_prop_change) < tol_test_stat) {
+    if (
+      max(lik_change) < tol_lik & max(test_stat_prop_change) < tol_test_stat
+    ) {
       converged <- TRUE
     }
   }
-  
+
   #return a list containing B 'n' fixin's
   return(list(
     B = B,

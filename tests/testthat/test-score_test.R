@@ -1,110 +1,127 @@
 test_that("We get same score test results regardless of whether we provide inverse of info *and*
 we do *not* get same results if we use incorrect info", {
-  
   set.seed(343234)
   J <- 10
   n <- 40
-  X <- cbind(1,rep(c(0,1),each = n/2))
+  X <- cbind(1, rep(c(0, 1), each = n / 2))
   b0 <- rnorm(J)
   b1 <- 1:J
   b1 <- b1 - mean(b1)
-  b1[5] <- pseudohuber_median(b1[-5],0.1)
+  b1[5] <- pseudohuber_median(b1[-5], 0.1)
   b0 <- b0 - mean(b0)
   b <- rbind(b0, b1)
-  Y <- radEmu:::simulate_data(n = n,
-                              J = J,
-                              X = X,
-                              b0 = b0,
-                              b1 = b1,
-                              distn = "ZINB",
-                              zinb_size = 3,
-                              zinb_zero_prop = 0.6,
-                              mean_z = 4)
+  Y <- radEmu:::simulate_data(
+    n = n,
+    J = J,
+    X = X,
+    b0 = b0,
+    b1 = b1,
+    distn = "ZINB",
+    zinb_size = 3,
+    zinb_zero_prop = 0.6,
+    mean_z = 4
+  )
 
   k_constr <- 2
   j_constr <- 5
   p <- 2
 
-
-
-  constraint_fn <- function(x){ pseudohuber_median(x,0.1)}
+  constraint_fn <- function(x) {
+    pseudohuber_median(x, 0.1)
+  }
 
   ##### Arguments to fix:
 
-    full_fit <- emuFit(X = X,
-                       Y = Y,
-                       B = NULL,
-                       tolerance = 0.01,
-                       verbose = FALSE,
-                       run_score_tests = FALSE,
-                       match_row_names = FALSE)
+  full_fit <- emuFit(
+    X = X,
+    Y = Y,
+    B = NULL,
+    tolerance = 0.01,
+    verbose = FALSE,
+    run_score_tests = FALSE,
+    match_row_names = FALSE
+  )
 
+  B <- full_fit$B
+  Y_aug <- full_fit$Y_augmented
 
-    B <- full_fit$B
-    Y_aug <- full_fit$Y_augmented
+  j_ref <- which.max(colSums(Y > 0))
 
-    j_ref <- which.max(colSums(Y>0))
+  indexes_to_remove <- (j_ref - 1) * p + 1:p
 
-    indexes_to_remove <- (j_ref - 1)*p + 1:p
+  X_cup <- X_cup_from_X(X, J)
 
+  score_test_as_is <-
+    score_test(
+      B = B,
+      Y = Y_aug,
+      X = X,
+      X_cup = X_cup,
+      constraint_fn = rep(list(function(x) pseudohuber_median(x, 0.1)), 2),
+      constraint_grad_fn = rep(
+        list(function(x) dpseudohuber_median_dx(x, 0.1)),
+        2
+      ),
+      j_ref = j_ref,
+      B_tol = 0.01,
+      constraint_tol = 0.001,
+      verbose = FALSE,
+      k_constr = 2,
+      j_constr = 1
+    )
 
-    X_cup <- X_cup_from_X(X,J)
+  I <- f_info(
+    Y = Y_aug,
+    B_cup = B_cup_from_B(score_test_as_is$null_B),
+    B = score_test_as_is$null_B,
+    X = X,
+    X_cup = X_cup
+  )
 
-    score_test_as_is <-
-      score_test(B = B,
-                 Y = Y_aug,
-                 X = X,
-                 X_cup = X_cup,
-                 constraint_fn = rep(list(function(x) pseudohuber_median(x,0.1)), 2), 
-                 constraint_grad_fn = rep(list(function(x) dpseudohuber_median_dx(x,0.1)), 2), 
-                 j_ref = j_ref,
-                 B_tol = 0.01,
-                 constraint_tol= 0.001,
-                 verbose = FALSE,
-                 k_constr = 2,
-                 j_constr = 1)
+  I_inv <- Matrix::solve(I[-indexes_to_remove, -indexes_to_remove])
 
-    I <- f_info(Y = Y_aug,
-                B_cup = B_cup_from_B(score_test_as_is$null_B),
-                B = score_test_as_is$null_B,
-                X = X,
-                X_cup = X_cup)
+  score_stat_with_I_inv <-
+    get_score_stat(
+      Y = Y_aug,
+      X = X,
+      X_cup = X_cup,
+      B = score_test_as_is$null_B,
+      k_constr = 2,
+      j_constr = 1,
+      constraint_grad_fn = rep(
+        list(function(x) dpseudohuber_median_dx(x, 0.1)),
+        2
+      ),
+      indexes_to_remove = indexes_to_remove,
+      j_ref = j_ref,
+      J = J,
+      n = n,
+      p = p,
+      I_inv = I_inv
+    )$score_stat
 
-    I_inv <- Matrix::solve(I[-indexes_to_remove,-indexes_to_remove])
+  score_stat_with_other_mat <-
+    get_score_stat(
+      Y = Y_aug,
+      X = X,
+      X_cup = X_cup,
+      B = score_test_as_is$null_B,
+      k_constr = 2,
+      j_constr = 1,
+      constraint_grad_fn = rep(
+        list(function(x) dpseudohuber_median_dx(x, 0.1)),
+        2
+      ),
+      indexes_to_remove = indexes_to_remove,
+      j_ref = j_ref,
+      J = J,
+      n = n,
+      p = p,
+      I_inv = diag(rep(1, 18))
+    )$score_stat
 
-    score_stat_with_I_inv <-
-      get_score_stat(Y = Y_aug,
-                     X = X,
-                     X_cup = X_cup,
-                     B =    score_test_as_is$null_B,
-                     k_constr = 2,
-                     j_constr = 1,
-                     constraint_grad_fn = rep(list(function(x) dpseudohuber_median_dx(x,0.1)), 2), 
-                     indexes_to_remove = indexes_to_remove,
-                     j_ref = j_ref,
-                     J = J,
-                     n = n,
-                     p = p,
-                     I_inv = I_inv)$score_stat
-
-    score_stat_with_other_mat <-
-      get_score_stat(Y = Y_aug,
-                     X = X,
-                     X_cup = X_cup,
-                     B =    score_test_as_is$null_B,
-                     k_constr = 2,
-                     j_constr = 1,
-                     constraint_grad_fn = rep(list(function(x) dpseudohuber_median_dx(x,0.1)), 2), 
-                     indexes_to_remove = indexes_to_remove,
-                     j_ref = j_ref,
-                     J = J,
-                     n = n,
-                     p = p,
-                     I_inv = diag(rep(1,18)))$score_stat
-
-    expect_equal(score_stat_with_I_inv,score_test_as_is$score_stat)
-    expect_true(score_stat_with_other_mat !=score_test_as_is$score_stat)
-
+  expect_equal(score_stat_with_I_inv, score_test_as_is$score_stat)
+  expect_true(score_stat_with_other_mat != score_test_as_is$score_stat)
 })
 
 # Small data set for the "fit_null errors" tests below. The values don't matter,
@@ -133,7 +150,7 @@ test_that("if fit_null errors on every attempt, score_test warns and returns NUL
   local_mocked_bindings(
     fit_null = function(...) stop("injected fit_null failure")
   )
-  
+
   dat <- make_fit_null_error_data()
   X <- dat$X
   Y <- dat$Y
@@ -165,7 +182,7 @@ test_that("if fit_null errors on every attempt, score_test warns and returns NUL
     ))),
     "failed with an error \\(injected fit_null failure\\)"
   )
-  
+
   expect_null(res)
 })
 
@@ -173,7 +190,7 @@ test_that("if fit_null errors on every attempt, emuFit reports NA and marks the 
   local_mocked_bindings(
     fit_null = function(...) stop("injected fit_null failure")
   )
-  
+
   dat <- make_fit_null_error_data()
   X <- dat$X
   Y <- dat$Y
@@ -195,7 +212,7 @@ test_that("if fit_null errors on every attempt, emuFit reports NA and marks the 
     control = list(ntries = 2),
     verbose = FALSE
   ))))
-  
+
   expect_true(all(is.na(full$coef$score_stat[1:2])))
   expect_true(all(is.na(full$coef$pval[1:2])))
   expect_equal(
@@ -206,7 +223,7 @@ test_that("if fit_null errors on every attempt, emuFit reports NA and marks the 
 })
 
 # test_that("simple negative binomial example fits reasonably fast and returns reasonable output", {
-#   
+#
 #   set.seed(343234)
 #   X <- cbind(1,rep(c(0,1),each = 20))
 #   J <- 10
@@ -320,7 +337,7 @@ test_that("if fit_null errors on every attempt, emuFit reports NA and marks the 
 #
 #
 # test_that("simple negative binomial example fits reasonably fast and returns reasonable output", {
-#   
+#
 #   set.seed(343234)
 #   n <- 250
 #   X <- cbind(1,rep(c(0,1),each = n/2))
@@ -441,10 +458,9 @@ test_that("if fit_null errors on every attempt, emuFit reports NA and marks the 
 #
 # })
 
-
 #
 # test_that("simple negative binomial example fits reasonably fast and returns reasonable output", {
-#   
+#
 #   set.seed(343234)
 #   n <- 10
 #   X <- cbind(1,rep(c(0,1),each = n/2))
@@ -569,7 +585,7 @@ test_that("if fit_null errors on every attempt, emuFit reports NA and marks the 
 # })
 #
 # test_that("simple negative binomial example fits reasonably fast and returns reasonable output", {
-#   
+#
 #   set.seed(343234)
 #   n <- 50
 #   X <- cbind(1,rep(c(0,1),each = n/2))

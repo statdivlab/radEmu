@@ -46,7 +46,6 @@ emuFit_micro <- function(
   optimize_rows = TRUE,
   use_discrete = TRUE
 ) {
-  
   # extract dimensions
   n <- nrow(Y)
   J <- ncol(Y)
@@ -115,46 +114,44 @@ emuFit_micro <- function(
       B[k, ] <- B[k, ] - constraint_fn[[k]](B[k, ])
     }
   }
-  
-  # if we have zeros, don't use discrete implementation 
+
+  # if we have zeros, don't use discrete implementation
   # if we are being routed from emuFit_micro_penalized, we don't expect to ever have zeros
   if (min(Y) == 0) {
     use_discrete <- FALSE
-    }
-  
+  }
+
   # check if X is discrete
   distinct_X <- unique(X)
 
   if (ncol(X) == nrow(distinct_X) & use_discrete) {
-    
     B <- emuFit_micro_discrete(X = X, Y = Y, j_ref = j_ref)
     B[B < -max_abs_B] <- -max_abs_B
     B[B > max_abs_B] <- max_abs_B
-    
+
     if (!use_working_constraint) {
       for (k in 1:p) {
         B[k, ] <- B[k, ] - constraint_fn[[k]](B[k, ])
       }
     }
-    
   } else {
     #create object to store log likelihoods at each iteration in
     lls <- numeric(maxit)
-    
+
     #initiate z
     z <- update_z(Y, X, B)
-    
+
     #compute initial mean
     log_mean <- X %*% B + matrix(z, ncol = 1) %*% matrix(1, ncol = J, nrow = 1)
-    
+
     lls[1] <- sum(Y * log_mean - exp(log_mean))
-    
+
     converged <- FALSE
-    
+
     if (optimize_rows & use_working_constraint) {
       eps_outcome <- rowSums(Y[, -which_to_omit, drop = FALSE])
     }
-    
+
     iter <- 1
     deriv_norm <- Inf
     B_diff <- Inf
@@ -168,8 +165,8 @@ emuFit_micro <- function(
             B +
             matrix(z, ncol = 1) %*% matrix(1, ncol = J, nrow = 1)
           eps_offset = log(rowSums(exp(log_mean[,
-                                                -which_to_omit,
-                                                drop = FALSE
+            -which_to_omit,
+            drop = FALSE
           ])))
           epsilon_step <- suppressWarnings(
             stats::glm(
@@ -179,14 +176,14 @@ emuFit_micro <- function(
               control = list(maxit = 3)
             )$coef
           )
-          
+
           for (k in 1:p) {
             B[k, -which_to_omit] <- B[k, -which_to_omit] + epsilon_step[k]
           }
           z <- update_z(Y, X, B)
         }
       }
-      
+
       for (j in loop_js) {
         update <- micro_fisher(
           X,
@@ -196,37 +193,37 @@ emuFit_micro <- function(
           stepsize = max_stepsize,
           c1 = c1
         )
-        
+
         B[, j] <- B[, j] + update
-        
+
         if (!use_working_constraint) {
           for (k in 1:p) {
             B[k, ] <- B[k, ] - constraint_fn[[k]](B[k, ])
           }
         }
       }
-      
+
       # keep any elements of B from flying off to infinity
       B[B < -max_abs_B] <- -max_abs_B
       B[B > max_abs_B] <- max_abs_B
       z <- update_z(Y = Y, X = X, B = B)
-      
+
       log_mean <- X %*%
         B +
         matrix(z, ncol = 1) %*% matrix(1, ncol = J, nrow = 1)
       lls[iter + 1] <- sum(Y * log_mean - exp(log_mean))
-      
+
       deriv <- do.call(
         c,
         lapply(1:J, function(j) {
           crossprod(X, Y[, j, drop = FALSE] - exp(log_mean[, j, drop = FALSE]))
         })
       )
-      
+
       deriv_norm = sqrt(sum(deriv^2))
-      
+
       B_diff <- max(abs(B - old_B)[abs(B) < (0.5 * max_abs_B)])
-      
+
       if (verbose) {
         message(
           "Scaled norm of derivative ",
@@ -239,11 +236,11 @@ emuFit_micro <- function(
           )
         }
       }
-      
+
       if (B_diff < tolerance) {
         converged <- TRUE
       }
-      
+
       if (iter > maxit) {
         converged <- TRUE
         if (verbose) {
