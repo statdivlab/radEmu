@@ -87,6 +87,7 @@ Explanations in the pull request help the reviewer. Explanations in the code hel
 * Run the tests with `devtools::test()`. You can run a subset with, e.g., `devtools::test(filter = "score_test")`.
 * Run `devtools::check()` before submitting, and make sure it passes without new errors, warnings, or notes.
 * R code is formatted with [Air](https://posit-dev.github.io/air/). Run `air format .` from the package root to format everything, or use Air's editor integration. To catch unformatted code before it is committed, enable the pre-commit hook once per clone with `git config core.hooksPath .githooks`. Pull requests run the same check in CI.
+* Formatting-only commits are listed in `.git-blame-ignore-revs`. GitHub's blame view skips it automatically. To make `git blame` skip it locally too, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once per clone.
 
 If any of this is unfamiliar, say so in your issue or pull request and we can help.
 
